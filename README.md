@@ -1,37 +1,39 @@
-# 🤖 Multi-Tool AI Agent System
+# 🤖 Multi-Tool AI Agent with Gradio UI
 
-> **Author:** Jawad Ahmed — AI / ML Engineer | Computer Vision | LLM Systems
-
----
-
-## 📌 Overview
-
-Yeh project ek **multi-tool AI agent system** hai jo Python mein bana hua hai. Isme LLMs, APIs, aur automation tools ko ek modular architecture ke zariye integrate kiya gaya hai. Yeh system user queries handle kar sakta hai, tools run kar sakta hai, aur AI agent ke zariye intelligent responses de sakta hai.
+A production-ready AI agent built with **LangChain + GPT-4o-mini** and a clean **Gradio chat interface**. The agent autonomously decides which tool to use based on your question — web search, calculator, weather, or summarizer. Deployable on **GCP Cloud Run** in one command.
 
 ---
 
-## 🚀 Features
+## 🚀 Live Demo
 
-- 🔹 AI-powered chat responses (LLM-based)
-- 🔹 Multi-tool execution support
-- 🔹 API integration (OpenAI / custom models)
-- 🔹 FastAPI backend server
-- 🔹 Gradio UI for interaction
-- 🔹 Extensible agent architecture
-- 🔹 Naye tools add karna bahut aasaan hai
+> Chat UI running on port 7860 — deploy to GCP and share your live URL here.
 
 ---
 
-## 🧠 Tech Stack
+## ✨ Features
 
-| Technology | Purpose |
-|---|---|
-| Python 3.10+ | Core language |
-| FastAPI | Backend server |
-| Gradio | Frontend UI |
-| OpenAI API | LLM integration |
-| Uvicorn | ASGI server |
-| Pydantic | Data validation |
+- **Multi-tool reasoning** — agent picks the right tool automatically
+- **Web Search** — real-time Google results via Serper API
+- **Calculator** — solves any math expression instantly
+- **Weather** — live weather for any city worldwide
+- **Summarizer** — condenses long text into bullet points
+- **Chat memory** — remembers conversation history
+- **Gradio UI** — clean, shareable chat interface
+- **GCP Cloud Run ready** — Dockerfile included, deploy in minutes
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Agent framework | LangChain (OpenAI Tools Agent) |
+| LLM | GPT-4o-mini (OpenAI) |
+| UI | Gradio 4.x |
+| Web search | Serper API |
+| Weather | OpenWeatherMap API |
+| Deployment | Docker + GCP Cloud Run |
+| Language | Python 3.11 |
 
 ---
 
@@ -39,129 +41,100 @@ Yeh project ek **multi-tool AI agent system** hai jo Python mein bana hua hai. I
 
 ```
 multi-tool-ai-agent/
-│
-├── main.py              # FastAPI entry point
-├── agent.py             # Core AI agent logic
-├── tools/               # Custom tools (calculator, search, etc.)
-├── ui.py                # Gradio interface
-├── requirements.txt     # Dependencies
-└── README.md            # Yeh file
+├── agent.py          # LangChain agent + chat history
+├── app.py            # Gradio chat interface
+├── tools.py          # web_search, calculator, weather, summarizer
+├── Dockerfile        # GCP Cloud Run deployment
+├── requirements.txt  # Python dependencies
+├── .env.example      # API keys template
+└── README.md
 ```
 
 ---
 
-## ⚙️ Installation
+## ⚙️ Local Setup
 
-### 1. Clone the project
-
+### 1. Clone the repo
 ```bash
-git clone https://github.com/your-repo/ai-agent.git
-cd ai-agent
+git clone https://github.com/jawadsatti320/multi-tool-ai-agent.git
+cd multi-tool-ai-agent
 ```
 
-### 2. Virtual environment banao
-
-```bash
-python -m venv venv
-
-# Linux / Mac:
-source venv/bin/activate
-
-# Windows:
-venv\Scripts\activate
-```
-
-### 3. Dependencies install karo
-
+### 2. Install dependencies
 ```bash
 pip install -r requirements.txt
 ```
 
----
-
-## 🔑 Environment Variables
-
-`.env` file banao aur yeh add karo:
-
-```
-OPENAI_API_KEY=your_api_key_here
+### 3. Set up API keys
+```bash
+cp .env.example .env
+# Edit .env and add your API keys
 ```
 
+### 4. Run the app
+```bash
+python app.py
+```
+
+Open `http://localhost:7860` in your browser.
+
 ---
 
-## ▶️ Run the Project
-
-### Backend start karo:
+## ☁️ Deploy to GCP Cloud Run
 
 ```bash
-uvicorn main:app --reload
-```
+# Build Docker image
+docker build -t multi-tool-agent .
 
-### Gradio UI start karo:
+# Tag for GCP
+docker tag multi-tool-agent gcr.io/YOUR_PROJECT_ID/multi-tool-agent
 
-```bash
-python ui.py
-```
+# Push to Container Registry
+docker push gcr.io/YOUR_PROJECT_ID/multi-tool-agent
 
----
-
-## 🛠️ Common Errors & Fixes
-
-### ❌ Error 1: `Client.__init__() got an unexpected keyword argument 'proxies'`
-
-**Wajah:** Naye OpenAI SDK mein `proxies=` argument remove ho gaya hai.
-
-**Fix:** Apne code mein yeh dhundo:
-
-```python
-Client(proxies=...)
-```
-
-Aur isko replace karo:
-
-```python
-from openai import OpenAI
-client = OpenAI()
+# Deploy to Cloud Run
+gcloud run deploy multi-tool-agent \
+  --image gcr.io/YOUR_PROJECT_ID/multi-tool-agent \
+  --platform managed \
+  --region us-central1 \
+  --allow-unauthenticated \
+  --port 7860 \
+  --set-env-vars OPENAI_API_KEY=your_key,SERPER_API_KEY=your_key
 ```
 
 ---
 
-### ❌ Error 2: `TypeError: argument of type 'bool' is not iterable` (Gradio crash)
+## 💬 Example Prompts
 
-**Wajah:** `gradio` aur `gradio_client` ki versions mismatch hain.
-
-**Fix — Option A (Recommended):**
-
-```bash
-pip install --upgrade gradio
-```
-
-**Fix — Option B (Specific versions):**
-
-```bash
-pip uninstall gradio gradio_client -y
-pip install gradio==4.44.1 gradio_client==1.3.0
-```
-
-Fix karne ke baad server restart karo.
+| Prompt | Tool Used |
+|--------|-----------|
+| `What is the weather in Karachi?` | Weather |
+| `Search: latest AI agent frameworks 2025` | Web Search |
+| `Calculate: (1500 * 12) + (200 * 52)` | Calculator |
+| `Summarize: [paste long article text]` | Summarizer |
+| `What is 15% of 85000 and current USD to PKR rate?` | Calculator + Web Search |
 
 ---
 
-## 📌 Future Improvements
+## 🔑 API Keys (Free Tiers Available)
 
-- [ ] Agent mein memory add karna (conversation history)
-- [ ] Vector database integration (FAISS / Pinecone)
-- [ ] Voice assistant support
-- [ ] Cloud deployment (AWS / Render / HuggingFace)
-- [ ] LangChain / LangGraph upgrade
+| Key | Where to get | Free tier |
+|-----|-------------|-----------|
+| `OPENAI_API_KEY` | [platform.openai.com](https://platform.openai.com) | $5 free credits |
+| `SERPER_API_KEY` | [serper.dev](https://serper.dev) | 2,500 free searches/month |
+| `OPENWEATHER_API_KEY` | [openweathermap.org](https://openweathermap.org/api) | 1,000 calls/day free |
 
 ---
 
 ## 👨‍💻 Author
 
-**Jawad Ahmed**  
-AI / ML Engineer | Computer Vision | LLM Systems
+**Jawad Ahmed** — AI Engineer & ML Specialist
+BS Computer Science (AI) — PMAS Rawalpindi | Currently at DEVROLIN
+
+> *Building intelligent systems — from real-time AI agents and multi-channel chatbots to computer vision pipelines.*
 
 ---
 
-*Agar koi aur help chahiye — full code fix, production-ready setup, ya cloud deployment — bata dena!* 👍# Multi-AI-Agent
+## 📄 License
+
+MIT License — free to use, modify, and build on.
